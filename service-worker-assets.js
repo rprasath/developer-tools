@@ -461,8 +461,8 @@
       "url": "_framework\/BlazorMonaco.98tzo6dc2v.wasm.br"
     },
     {
-      "hash": "sha256-w\/fv7s2anevtcimb3NUaWClok8gwTvKgd0YSfj7Wb9A=",
-      "url": "_framework\/DevTools.3e5iproqcf.wasm.br"
+      "hash": "sha256-yl5io1xJSeHSE9Xg2Zj1+B4wjT8PBRlSJaI+Bq5X+gE=",
+      "url": "_framework\/DevTools.dswyzcjc84.wasm.br"
     },
     {
       "hash": "sha256-mcHY748jjXjSKROBy3nJoa5tgRUUwEm8t4DIYQP3gtE=",
@@ -713,7 +713,7 @@
       "url": "_framework\/blazor.webassembly.js"
     },
     {
-      "hash": "sha256-FIq+HEj0UYHZ5qb6qTDZsCXDKdyC13QcCUA83VEhUnk=",
+      "hash": "sha256-EHdcqTkGG6QYXD6\/dO1LSgUoXk4EmctHdwCM10Fzabs=",
       "url": "_framework\/dotnet.js"
     },
     {
@@ -781,5 +781,5 @@
       "url": "brotliloader.min.js"
     }
   ],
-  "version": "Ox9aAnwD"
+  "version": "G+WzfP9b"
 };
