@@ -2,56 +2,25 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
-    />
-    <title>DevTools</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Format, convert, and compare developer data in your browser." />
+    <title>Developer Tools</title>
     <base href="https://www.prasathramasamy.com/developer-tools/" />
-    <!-- Replace Bootstrap with Tailwind CSS -->
-    <script src="tailwindcss.3.4.16.js"></script>
-    <!-- Custom Tailwind configuration -->
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              primary: {
-                50: "#f0f9ff",
-                100: "#e0f2fe",
-                200: "#bae6fd",
-                300: "#7dd3fc",
-                400: "#38bdf8",
-                500: "#0ea5e9",
-                600: "#0284c7",
-                700: "#0369a1",
-                800: "#075985",
-                900: "#0c4a6e",
-              },
-            },
-          },
-        },
-      };
-    </script>
+    <link href="css/tailwind.css" rel="stylesheet" />
     <link href="css/app.css" rel="stylesheet" />
     <link rel="icon" type="image/png" href="favicon.png" />
-    <link href="DevTools.styles.css" rel="stylesheet" />
     <link href="manifest.json" rel="manifest" />
     <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png" />
     <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
-    <link
-      href="_content/BlazorMonaco/lib/monaco-editor/min/vs/editor/editor.main.css"
-      rel="stylesheet"
-    />
   </head>
 
-  <body class="bg-gray-50">
+  <body>
     <div id="app" class="min-h-screen">
       <svg class="loading-progress">
         <circle r="40%" cx="50%" cy="50%" />
         <circle r="40%" cx="50%" cy="50%" />
       </svg>
-      <div class="loading-progress-text"></div>
+      <div class="loading-progress-text" role="status" aria-label="Loading Developer Tools"></div>
     </div>
 
     <div
@@ -62,25 +31,12 @@
       <a href="" class="reload ml-2 text-blue-600 hover:underline">Reload</a>
       <a class="dismiss absolute right-3 top-2 cursor-pointer">🗙</a>
     </div>
-    <script src="_content/BlazorMonaco/jsInterop.js"></script>
-    <script src="_content/BlazorMonaco/lib/monaco-editor/min/vs/loader.js"></script>
-    <script src="_content/BlazorMonaco/lib/monaco-editor/min/vs/editor/editor.main.js"></script>
     <script src="_framework/blazor.webassembly.js" autostart="false"></script>
     <script src="js/copy-functionality.js"></script>
     <script>
-      navigator.serviceWorker.register("service-worker.js");
-    </script>
-    <script>
-      document.addEventListener("DOMContentLoaded", function () {
-        const mobileMenuButton = document.getElementById("mobile-menu-button");
-        const mobileMenu = document.getElementById("mobile-menu");
-
-        if (mobileMenuButton && mobileMenu) {
-          mobileMenuButton.addEventListener("click", function () {
-            mobileMenu.classList.toggle("hidden");
-          });
-        }
-      });
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("service-worker.js").catch(console.warn);
+      }
     </script>
     <script src="brotliloader.min.js" type="module"></script>
   </body>
