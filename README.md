@@ -18,9 +18,9 @@ A compact Blazor WebAssembly app with practical developer utilities for text, JS
 
 ## Tech Stack
 
-- .NET 10 (`net10.0`)
+- .NET 11 (`net11.0`)
 - Blazor WebAssembly
-- Tailwind CSS (local bundle)
+- Tailwind CSS 4 (precompiled local stylesheet)
 - BlazorMonaco (diff editor)
 - Newtonsoft.Json
 
@@ -39,6 +39,17 @@ dotnet run --project DevTools/DevTools.csproj
 ```
 
 Then open the local URL printed by `dotnet run`.
+
+### Update styles
+
+The app ships a precompiled Tailwind stylesheet. After changing Tailwind
+classes or theme settings, rebuild it and include the generated CSS in the
+same commit.
+
+```bash
+npm ci
+npm run build:css
+```
 
 ## Project Structure
 
@@ -67,7 +78,7 @@ Workers Builds settings.
 | Deploy command | `npx --yes wrangler@4.176.0 deploy` |
 | Non-production branch builds | Disabled |
 
-The build script installs the .NET 10 SDK if needed, publishes the Blazor app,
+The build script installs the .NET 11 SDK if needed, publishes the Blazor app,
 and prepares the files in `publish/site` for the `/developer-tools/` route.
 The GitHub Pages workflow still publishes its own build to `gh-pages`.
 

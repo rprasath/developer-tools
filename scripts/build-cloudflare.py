@@ -9,11 +9,11 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 PUBLISH_ROOT = REPO_ROOT / "publish"
 
 
-def dotnet_10(scratch: Path) -> str:
+def dotnet_11(scratch: Path) -> str:
     dotnet = shutil.which("dotnet")
     if dotnet:
         sdks = subprocess.check_output([dotnet, "--list-sdks"], text=True)
-        if any(line.startswith("10.0.") for line in sdks.splitlines()):
+        if any(line.startswith("11.0.") for line in sdks.splitlines()):
             return dotnet
 
     installer = scratch / "dotnet-install.sh"
@@ -23,7 +23,7 @@ def dotnet_10(scratch: Path) -> str:
         "https://dot.net/v1/dotnet-install.sh", "--output", str(installer),
     ], check=True)
     subprocess.run([
-        "bash", str(installer), "--channel", "10.0",
+        "bash", str(installer), "--channel", "11.0",
         "--install-dir", str(install_dir), "--no-path",
     ], check=True)
     return str(install_dir / "dotnet")
@@ -45,7 +45,7 @@ def main() -> None:
 
         output = scratch / "app"
         subprocess.run([
-            dotnet_10(scratch), "publish", str(project / "DevTools.csproj"),
+            dotnet_11(scratch), "publish", str(project / "DevTools.csproj"),
             "-c", "Release", "-p:Cloudflare=true", "-o", str(output),
         ], cwd=scratch, check=True)
 

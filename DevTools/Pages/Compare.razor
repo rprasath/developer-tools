@@ -5,6 +5,8 @@
 @using Microsoft.JSInterop
 @inject IJSRuntime JSRuntime
 
+<PageTitle>Diff Viewer | Developer Tools</PageTitle>
+
 <div class="max-w-screen-xl mx-auto space-y-2">
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-1">
         <div>
@@ -12,15 +14,15 @@
             <p class="text-xs text-gray-600">Compare two snippets quickly with Monaco diff.</p>
         </div>
         <div class="flex flex-wrap gap-2">
-            <button @onclick="LoadSampleDiff"
+            <button @onclick="LoadSampleDiff" disabled="@(!_ready)"
                     class="px-2.5 py-1 text-xs bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition-colors">
                 Load example
             </button>
-            <button @onclick="SwapSidesAsync"
+            <button @onclick="SwapSidesAsync" disabled="@(!_ready)"
                     class="px-2.5 py-1 text-xs bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
                 Swap panes
             </button>
-            <button @onclick="ClearEditorsAsync"
+            <button @onclick="ClearEditorsAsync" disabled="@(!_ready)"
                     class="px-2.5 py-1 text-xs bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors">
                 Clear both
             </button>
@@ -72,7 +74,7 @@
                         <input type="checkbox" @bind="ShowWhitespace" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
                         Whitespace
                     </label>
-                    <button @onclick="ToggleViewerFullscreenAsync"
+                    <button @onclick="ToggleViewerFullscreenAsync" disabled="@(!_ready)"
                             class="inline-flex items-center justify-center w-7 h-7 rounded-md border border-gray-300 text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition-colors"
                             title="Toggle fullscreen"
                             aria-label="Toggle fullscreen">
@@ -84,16 +86,26 @@
             </div>
         </div>
 
-        <div id="compare-viewer" class="relative h-[82vh] border-t border-gray-200 bg-white">
-            <StandaloneDiffEditor @ref="_diffEditor"
-                                  Id="diff-editor"
-                                  ConstructionOptions="DiffEditorConstructionOptions"
-                                  OnDidInit="EditorOnDidInit" />
+        <div id="compare-viewer" class="relative h-[72dvh] min-h-80 border-t border-gray-200 bg-white">
+            @if (_monacoLoaded)
+            {
+                <StandaloneDiffEditor @ref="_diffEditor"
+                                      Id="diff-editor"
+                                      ConstructionOptions="DiffEditorConstructionOptions"
+                                      OnDidInit="EditorOnDidInit" />
+            }
+            else
+            {
+                <p class="p-4 text-sm text-gray-700" role="status">@_loadMessage</p>
+            }
         </div>
     </div>
 </div>
 
 @code {
+    private bool _monacoLoaded;
+    private bool _ready;
+    private string _loadMessage = "Loading the diff editor…";
     private StandaloneDiffEditor? _diffEditor;
     private TextModel? _originalModel;
     private TextModel? _modifiedModel;
@@ -184,6 +196,27 @@
 
     private IReadOnlyList<int> FontSizeOptions { get; } = Enumerable.Range(10, 15).ToArray();
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            await using var loader = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/monaco-loader.js");
+            await loader.InvokeVoidAsync("loadMonaco");
+            _monacoLoaded = true;
+        }
+        catch (JSException)
+        {
+            _loadMessage = "The diff editor could not load. Reload the page to try again.";
+        }
+
+        StateHasChanged();
+    }
+
     private StandaloneDiffEditorConstructionOptions DiffEditorConstructionOptions(StandaloneDiffEditor editor)
     {
         return new StandaloneDiffEditorConstructionOptions
@@ -218,6 +251,8 @@
 
         await ApplyThemeAsync();
         await ApplyOptionsAsync();
+        _ready = true;
+        StateHasChanged();
     }
 
     private async Task<TextModel> EnsureModelAsync(string uri)
@@ -232,7 +267,10 @@
 
     private async Task ApplyThemeAsync()
     {
-        await JSRuntime.InvokeVoidAsync("monaco.editor.setTheme", SelectedTheme);
+        if (_diffEditor is not null)
+        {
+            await JSRuntime.InvokeVoidAsync("monaco.editor.setTheme", SelectedTheme);
+        }
     }
 
     private async Task ApplyOptionsAsync()
