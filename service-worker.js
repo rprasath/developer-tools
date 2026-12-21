@@ -1,50 +1,60 @@
-/* Manifest version: ib84PyLZ */
-// Caution! Be sure you understand the caveats before publishing an application with
-// offline support. See https://aka.ms/blazor-offline-considerations
+/* Manifest version: crYLK6hX */
+self.importScripts("./service-worker-assets.js");
+self.addEventListener("install", event => event.waitUntil(install()));
+self.addEventListener("activate", event => event.waitUntil(removeOldCaches()));
+self.addEventListener("fetch", event => {
+    if (event.request.method === "GET") {
+        event.respondWith(serve(event.request));
+    }
+});
 
-self.importScripts('./service-worker-assets.js');
-self.addEventListener('install', event => event.waitUntil(onInstall(event)));
-self.addEventListener('activate', event => event.waitUntil(onActivate(event)));
-self.addEventListener('fetch', event => event.respondWith(onFetch(event)));
+const scope = self.registration.scope;
+const cachePrefix = "developer-tools:" + scope + ":";
+const cacheName = cachePrefix + self.assetsManifest.version;
+const offlineAssets = /\.(?:dll|pdb|wasm|html|js|json|css|woff2?|png|jpe?g|gif|ico|blat|dat)$/;
 
-const cacheNamePrefix = 'offline-cache-';
-const cacheName = `${cacheNamePrefix}${self.assetsManifest.version}`;
-const offlineAssetsInclude = [ /\.dll$/, /\.pdb$/, /\.wasm/, /\.html/, /\.js$/, /\.json$/, /\.css$/, /\.woff$/, /\.png$/, /\.jpe?g$/, /\.gif$/, /\.ico$/, /\.blat$/, /\.dat$/ ];
-const offlineAssetsExclude = [ /^service-worker\.js$/ ];
+async function install() {
+    const cacheKeys = await caches.keys();
+    const recoveringLegacyWorker = self.registration.active &&
+        !cacheKeys.some(key => key.startsWith(cachePrefix));
 
-async function onInstall(event) {
-    console.info('Service worker: Install');
+    const requests = self.assetsManifest.assets
+        .filter(asset => offlineAssets.test(asset.url) && asset.url !== "service-worker.js")
+        .map(asset => {
+            const isShell = asset.url === "index.html";
+            // Cloudflare redirects index.html to the directory URL. A redirected
+            // response is invalid for a navigation handled by a service worker.
+            const url = isShell ? scope : new URL(asset.url, scope);
+            return new Request(url, {
+                integrity: asset.hash,
+                cache: "no-cache",
+                redirect: isShell ? "error" : "follow"
+            });
+        });
 
-    // Fetch and cache all matching items from the assets manifest
-    const assetsRequests = self.assetsManifest.assets
-        .filter(asset => offlineAssetsInclude.some(pattern => pattern.test(asset.url)))
-        .filter(asset => !offlineAssetsExclude.some(pattern => pattern.test(asset.url)))
-        .map(asset => new Request(asset.url, { integrity: asset.hash, cache: 'no-cache' }));
-    await caches.open(cacheName).then(cache => cache.addAll(assetsRequests));
+    const cache = await caches.open(cacheName);
+    try {
+        await cache.addAll(requests);
+    } catch (error) {
+        await caches.delete(cacheName);
+        throw error;
+    }
+
+    // Replace the legacy worker once, including in profiles where it blocks navigation.
+    if (recoveringLegacyWorker) {
+        await self.skipWaiting();
+    }
 }
 
-async function onActivate(event) {
-    console.info('Service worker: Activate');
-
-    // Delete unused caches
-    const cacheKeys = await caches.keys();
-    await Promise.all(cacheKeys
-        .filter(key => key.startsWith(cacheNamePrefix) && key !== cacheName)
+async function removeOldCaches() {
+    const keys = await caches.keys();
+    await Promise.all(keys
+        .filter(key => key.startsWith(cachePrefix) && key !== cacheName)
         .map(key => caches.delete(key)));
 }
 
-async function onFetch(event) {
-    let cachedResponse = null;
-    if (event.request.method === 'GET') {
-        // For all navigation requests, try to serve index.html from cache
-        // If you need some URLs to be server-rendered, edit the following check to exclude those URLs
-        const shouldServeIndexHtml = event.request.mode === 'navigate';
-
-        const request = shouldServeIndexHtml ? 'index.html' : event.request;
-        const cache = await caches.open(cacheName);
-        cachedResponse = await cache.match(request);
-    }
-
-    return cachedResponse || fetch(event.request);
+async function serve(request) {
+    const cache = await caches.open(cacheName);
+    const cached = await cache.match(request.mode === "navigate" ? scope : request);
+    return cached || fetch(request);
 }
-
