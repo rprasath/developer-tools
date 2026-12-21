@@ -51,6 +51,26 @@ DevTools/
   Program.cs           # Blazor WASM bootstrap
 ```
 
+## Cloudflare deployment
+
+The Worker `developer-tools-website` serves
+[Developer Tools](https://www.prasathramasamy.com/developer-tools/) as static
+assets. Configure the existing Worker in **Settings → Build** with these
+Workers Builds settings.
+
+| Setting | Value |
+| --- | --- |
+| Git repository | `rprasath/developer-tools` |
+| Production branch | `main` |
+| Root directory | Repository root |
+| Build command | `python3 scripts/build-cloudflare.py` |
+| Deploy command | `npx --yes wrangler@4.176.0 deploy` |
+| Non-production branch builds | Disabled |
+
+The build script installs the .NET 10 SDK if needed, publishes the Blazor app,
+and prepares the files in `publish/site` for the `/developer-tools/` route.
+The GitHub Pages workflow still publishes its own build to `gh-pages`.
+
 ## Contributing
 
 Contributions are welcome.
