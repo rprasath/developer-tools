@@ -3,7 +3,7 @@
     --muted: #4b5e74;
     --accent: #1459bc;
     --line: #dce5ef;
-    --canvas: #f3f6fa;
+    --canvas: #f6f8fb;
     --surface: #fff;
     color: var(--ink);
     background: var(--canvas);
@@ -12,6 +12,11 @@
 :focus-visible {
     outline: 3px solid #3474dc;
     outline-offset: 3px;
+}
+
+/* Blazor focuses the page heading after navigation for screen readers. */
+h1[tabindex="-1"]:focus {
+    outline: none;
 }
 
 button:not(:disabled),
@@ -51,10 +56,10 @@ summary {
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    max-width: 88rem;
-    min-height: 4.25rem;
+    max-width: 104rem;
+    min-height: 3.2rem;
     margin: auto;
-    padding: .65rem clamp(.875rem, 4vw, 2.5rem);
+    padding: .35rem clamp(.75rem, 2vw, 1.75rem);
 }
 
 .app-brand {
@@ -68,8 +73,8 @@ summary {
 .brand-mark {
     display: grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
+    width: 1.75rem;
+    height: 1.75rem;
     border: 1px solid #48769c;
     border-radius: .5rem;
     background: #213e59;
@@ -85,8 +90,8 @@ summary {
     display: flex;
     align-items: center;
     gap: .45rem;
-    min-height: 2.65rem;
-    padding: .45rem .75rem;
+    min-height: 2.25rem;
+    padding: .25rem .65rem;
     border: 1px solid #557088;
     border-radius: .5rem;
     font-size: .875rem;
@@ -143,14 +148,14 @@ summary {
 
 .workspace-content {
     flex: 1;
-    width: min(100%, 88rem);
+    width: min(100%, 104rem);
     margin-inline: auto;
-    padding: clamp(1.25rem, 4vw, 2.75rem) clamp(.875rem, 4vw, 2.5rem) 3rem;
+    padding: .9rem clamp(.75rem, 2vw, 1.75rem) 1.5rem;
 }
 
 .workspace-content > :not(.tool-directory) h1 {
     color: var(--ink);
-    font-size: clamp(1.65rem, 3vw, 2.1rem);
+    font-size: clamp(1.35rem, 2.5vw, 1.8rem);
     line-height: 1.2;
     letter-spacing: -.03em;
 }
@@ -169,51 +174,50 @@ summary {
     outline-offset: 1px;
 }
 
-.app-footer {
-    padding: 1.15rem;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: .875rem;
-    text-align: center;
+.tool-workspace {
+    display: grid;
+    gap: .75rem;
+    min-width: 0;
+}
+
+.tool-panel {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: .55rem;
+    background: var(--surface);
+}
+
+.tool-directory {
+    max-width: 87rem;
+    margin: auto;
 }
 
 .directory-intro {
-    padding: clamp(1.1rem, 5vw, 3.1rem);
-    border: 1px solid #d1e0f0;
-    border-radius: 1rem;
-    background: linear-gradient(112deg, #fff 14%, #edf6ff 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .6rem 1.25rem;
+    padding-block: .3rem .75rem;
 }
 
 .directory-intro h1 {
     color: var(--ink);
-    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-size: clamp(1.65rem, 4vw, 2.45rem);
     font-weight: 760;
-    letter-spacing: -.055em;
+    letter-spacing: -.045em;
     line-height: 1.1;
 }
 
-.directory-intro > p {
-    margin-top: .65rem;
-    color: var(--muted);
-    font-size: clamp(.95rem, 2vw, 1.125rem);
-}
-
 .directory-search {
-    max-width: 38rem;
-    margin-top: 1.5rem;
-}
-
-.directory-search label {
-    display: block;
-    margin-bottom: .45rem;
-    font-size: .875rem;
-    font-weight: 700;
+    flex: 1 1 17rem;
+    max-width: 30rem;
 }
 
 .directory-search input {
     width: 100%;
-    min-height: 3rem;
-    padding: .65rem .85rem;
+    min-height: 2.65rem;
+    padding: .45rem .7rem;
     border: 1px solid #9eadc1;
     border-radius: .55rem;
     background: var(--surface);
@@ -225,7 +229,7 @@ summary {
 }
 
 .directory-results {
-    margin-top: clamp(1.25rem, 4vw, 2.25rem);
+    margin-top: .2rem;
 }
 
 .directory-controls {
@@ -234,12 +238,6 @@ summary {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: .7rem;
-}
-
-.directory-controls h2 {
-    font-size: 1.35rem;
-    font-weight: 750;
-    letter-spacing: -.025em;
 }
 
 .category-filters {
@@ -273,15 +271,16 @@ summary {
 }
 
 .directory-count {
-    margin-block: .65rem;
+    margin-block: 0;
     color: var(--muted);
     font-size: .85rem;
 }
 
 .tool-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.5rem), 1fr));
-    gap: .75rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: .55rem;
+    margin-top: .7rem;
     list-style: none;
 }
 
@@ -289,10 +288,10 @@ summary {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: start;
-    gap: .75rem;
+    gap: .65rem;
     height: 100%;
-    min-height: 7rem;
-    padding: 1rem;
+    min-height: 5.25rem;
+    padding: .75rem;
     border: 1px solid var(--line);
     border-radius: .75rem;
     background: var(--surface);
@@ -309,8 +308,8 @@ summary {
 .tool-icon {
     display: grid;
     place-items: center;
-    width: 2.4rem;
-    height: 2.4rem;
+    width: 2.05rem;
+    height: 2.05rem;
     border-radius: .55rem;
 }
 
@@ -321,7 +320,7 @@ summary {
 }
 
 .tool-card p {
-    margin-top: .35rem;
+    margin-top: .2rem;
     color: var(--muted);
     font-size: .85rem;
     line-height: 1.45;
@@ -422,4 +421,165 @@ summary {
 button:disabled {
     cursor: default;
     opacity: .55;
+}
+
+.workspace-heading,
+.workspace-toolbar,
+.editor-label,
+.control-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .4rem .55rem;
+}
+
+.workspace-heading,
+.editor-label {
+    justify-content: space-between;
+}
+
+.workspace-toolbar {
+    padding: .55rem .7rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.control {
+    min-height: 2.1rem;
+    padding: .25rem .6rem;
+    border: 1px solid #c9d7e6;
+    border-radius: .4rem;
+    color: var(--ink);
+    background: var(--surface);
+    font-size: .85rem;
+    font-weight: 640;
+}
+
+.control:hover:not(:disabled) {
+    border-color: #8aa9d1;
+    background: #eef5ff;
+}
+
+.control-primary,
+.control[aria-pressed="true"] {
+    border-color: #215d9f;
+    background: #215d9f;
+    color: #fff;
+}
+
+.control-primary:hover:not(:disabled),
+.control[aria-pressed="true"]:hover:not(:disabled) {
+    border-color: #17487f;
+    background: #17487f;
+}
+
+.tool-options {
+    padding: .55rem .7rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.tool-options > summary {
+    color: var(--muted);
+    font-size: .85rem;
+    font-weight: 650;
+}
+
+.tool-options[open] > summary {
+    margin-bottom: .65rem;
+}
+
+.split-editor {
+    display: grid;
+    gap: .7rem;
+    padding: .7rem;
+    min-width: 0;
+}
+
+.split-editor > * {
+    min-width: 0;
+}
+
+.editor-label {
+    min-height: 2rem;
+    margin-bottom: .3rem;
+    color: var(--ink);
+    font-size: .875rem;
+    font-weight: 650;
+}
+
+.editor-input,
+.editor-output {
+    display: block;
+    width: 100%;
+    height: clamp(16rem, 50dvh, 40rem);
+    padding: .65rem .75rem;
+    overflow: auto;
+    border: 1px solid #cbd7e5;
+    border-radius: .4rem;
+    background: #fff;
+    color: var(--ink);
+    font: .875rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.editor-output {
+    background: #f7f9fc;
+}
+
+.editor-output::placeholder,
+.editor-input::placeholder {
+    color: #65758a;
+}
+
+.diff-pane-labels {
+    display: none;
+}
+
+.diff-editor-frame {
+    height: max(23rem, calc(100dvh - 11.5rem));
+    min-width: 0;
+}
+
+.diff-editor-frame:fullscreen {
+    height: 100%;
+    background: white;
+}
+
+@media (min-width: 52rem) {
+    .split-editor {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 40rem) {
+    .directory-search {
+        max-width: none;
+    }
+
+    .directory-search input,
+    .editor-input,
+    .editor-output {
+        font-size: 1rem;
+    }
+
+    .diff-editor-frame {
+        height: max(20rem, calc(100dvh - 14rem));
+    }
+}
+
+@media (min-width: 60rem) {
+    .diff-pane-labels {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        border-bottom: 1px solid var(--line);
+        font-size: .75rem;
+        font-weight: 650;
+        color: var(--muted);
+    }
+
+    .diff-pane-labels span {
+        padding: .22rem .65rem;
+    }
+
+    .diff-pane-labels + .diff-editor-frame:not(:fullscreen) {
+        height: max(23rem, calc(100dvh - 13rem));
+    }
 }

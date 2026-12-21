@@ -4,16 +4,15 @@
 
 <PageTitle>GUID Helpers | Developer Tools</PageTitle>
 
-<div class="max-w-screen-2xl mx-auto space-y-2">
+<div class="tool-workspace">
     <div>
         <h1 class="text-xl font-bold text-gray-800">GUID Helpers</h1>
-        <p class="text-xs text-gray-600 mt-1">Three quick tools for GUID generation and numeric conversion.</p>
     </div>
 
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
-        <section class="bg-white rounded-lg shadow-md p-3 space-y-2">
+        <section class="tool-panel p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
-                <h2 class="text-sm font-semibold text-gray-800">1) New GUID</h2>
+                <h2 class="text-sm font-semibold text-gray-800">New GUID</h2>
                 <button @onclick="GenerateGuid"
                         class="px-2.5 py-1 text-xs bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
                     New
@@ -34,8 +33,8 @@
             </div>
         </section>
 
-        <section class="bg-white rounded-lg shadow-md p-3 space-y-2">
-            <h2 class="text-sm font-semibold text-gray-800">2) Long + Int to GUID</h2>
+        <section class="tool-panel p-3 space-y-2">
+            <h2 class="text-sm font-semibold text-gray-800">Long + Int to GUID</h2>
             <div class="grid grid-cols-1 gap-2">
                 <div>
                     <label for="long-input" class="block text-[11px] font-semibold text-gray-600 uppercase mb-1">Long</label>
@@ -90,8 +89,8 @@
             }
         </section>
 
-        <section class="bg-white rounded-lg shadow-md p-3 space-y-2">
-            <h2 class="text-sm font-semibold text-gray-800">3) GUID to Long + Int</h2>
+        <section class="tool-panel p-3 space-y-2">
+            <h2 class="text-sm font-semibold text-gray-800">GUID to Long + Int</h2>
             <div class="grid grid-cols-1 gap-2">
                 <input id="guid-input"
                        type="text"

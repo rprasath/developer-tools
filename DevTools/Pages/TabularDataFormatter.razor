@@ -7,38 +7,27 @@
 
 <PageTitle>Tabular Data Formatter | Developer Tools</PageTitle>
 
-<div class="max-w-screen-xl mx-auto space-y-8">
-    <div>
-        <h1 class="text-3xl font-bold text-gray-800">Tabular Data Formatter</h1>
-        <p class="text-gray-600 mt-2">
-            Paste rows from Excel, CSV exports, or JSON arrays and instantly reshape them into Markdown tables, SQL
-            insert scripts, normalized JSON, or fresh CSV. Handy for documentation, code reviews, and seed data.
-        </p>
-    </div>
+@{
+    var output = GetOutput(ParseInput());
+}
 
-    <section class="bg-white rounded-lg shadow-md overflow-hidden">
-        <header class="border-b border-gray-200 px-6 py-4">
-            <h2 class="text-lg font-semibold text-gray-800">Input</h2>
-        </header>
-        <div class="p-6 space-y-4">
-            <textarea @bind="RawInput"
-                      class="w-full h-56 border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-mono"
-                      placeholder="Id\tName\tEmail&#10;1\tAda Lovelace\tada@example.com&#10;2\tGrace Hopper\tgrace@example.com"></textarea>
+<div class="tool-workspace">
+    <h1 class="font-bold">Tabular Data Formatter</h1>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm text-gray-700">
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wide mb-1" for="input-type">
-                        Input type
-                    </label>
-                    <select id="input-type"
-                            @bind="SelectedInputMode"
-                            @bind:after="OnInputModeChanged"
-                            class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        <option value="Delimited">Delimited text (tab, pipe, etc.)</option>
-                        <option value="Csv">CSV</option>
-                        <option value="Json">JSON array</option>
-                    </select>
-                </div>
+    <section class="tool-panel">
+        <div class="workspace-toolbar">
+            <label for="input-type" class="text-sm font-semibold">Input type</label>
+            <select id="input-type" @bind="SelectedInputMode" @bind:after="OnInputModeChanged"
+                    class="control">
+                <option value="Delimited">Delimited text (tab, pipe, etc.)</option>
+                <option value="Csv">CSV</option>
+                <option value="Json">JSON array</option>
+            </select>
+        </div>
+
+        <details class="tool-options">
+            <summary>Parsing and SQL options</summary>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-700 mb-3">
                 @if (SelectedInputMode == "Delimited")
                 {
                     <div>
@@ -56,7 +45,7 @@
                         </select>
                     </div>
                 }
-                <div class="@($"md:col-span-2 lg:col-span-{(SelectedInputMode == "Delimited" ? 1 : 2)}")">
+                <div class="min-w-0">
                     <label class="block text-xs font-semibold uppercase tracking-wide mb-1" for="table-name">
                         SQL table name
                     </label>
@@ -92,94 +81,34 @@
                 </label>
             </div>
 
-            @if (SelectedInputMode == "Json")
-            {
-                <p class="text-xs text-gray-500">
-                    Paste an array of objects. Property names become columns and nested values are stringified.
-                </p>
-            }
+        </details>
 
-            @if (!string.IsNullOrWhiteSpace(ParseError))
-            {
-                <div class="rounded-md bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2">
-                    @ParseError
+        <div class="split-editor">
+            <div>
+                <div class="editor-label">
+                    <label for="tabular-input">Input</label>
                 </div>
-            }
+                <textarea id="tabular-input" @bind="RawInput" class="editor-input" spellcheck="false"
+                          placeholder="Paste spreadsheet rows, CSV, or a JSON array"></textarea>
+            </div>
+            <div>
+                <div class="editor-label">
+                    <div class="control-group" role="group" aria-label="Output format">
+                        @foreach (var format in OutputFormats)
+                        {
+                            <button class="control" aria-pressed="@(SelectedOutput == format.Format ? "true" : "false")"
+                                    @onclick="() => SelectedOutput = format.Format">@format.Label</button>
+                        }
+                    </div>
+                    <button class="control" @onclick="CopyOutputAsync" disabled="@string.IsNullOrWhiteSpace(output)">Copy</button>
+                </div>
+                <textarea aria-label="Converted output" class="editor-output" spellcheck="false" readonly>@output</textarea>
+            </div>
         </div>
-    </section>
-
-    <section class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6">
-        <article class="bg-white rounded-lg shadow-md overflow-hidden">
-            <header class="border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-                <div>
-                    <h3 class="text-lg font-semibold text-gray-800">Markdown table</h3>
-                    <p class="text-xs text-gray-500">Slip this into pull requests, documentation, or wiki pages.</p>
-                </div>
-                <button @onclick="CopyMarkdownAsync"
-                        id="tabular-md-copy"
-                        class="text-gray-500 hover:text-gray-700"
-                        title="Copy to clipboard">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                </button>
-            </header>
-            <pre class="p-6 bg-gray-50 font-mono text-sm leading-6 min-h-[12rem] overflow-auto">@MarkdownTable</pre>
-        </article>
-
-        <article class="bg-white rounded-lg shadow-md overflow-hidden">
-            <header class="border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-                <div>
-                    <h3 class="text-lg font-semibold text-gray-800">SQL INSERT script</h3>
-                    <p class="text-xs text-gray-500">Seed local databases or craft reproducible bug reports.</p>
-                </div>
-                <button @onclick="CopySqlAsync"
-                        id="tabular-sql-copy"
-                        class="text-gray-500 hover:text-gray-700"
-                        title="Copy to clipboard">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                </button>
-            </header>
-            <pre class="p-6 bg-gray-50 font-mono text-sm leading-6 min-h-[12rem] overflow-auto">@SqlInsertScript</pre>
-        </article>
-
-        <article class="bg-white rounded-lg shadow-md overflow-hidden">
-            <header class="border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-                <div>
-                    <h3 class="text-lg font-semibold text-gray-800">JSON array</h3>
-                    <p class="text-xs text-gray-500">Hand to frontend teammates or import into API tests.</p>
-                </div>
-                <button @onclick="CopyJsonAsync"
-                        id="tabular-json-copy"
-                        class="text-gray-500 hover:text-gray-700"
-                        title="Copy to clipboard">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                </button>
-            </header>
-            <pre class="p-6 bg-gray-50 font-mono text-sm leading-6 min-h-[12rem] overflow-auto">@JsonArray</pre>
-        </article>
-
-        <article class="bg-white rounded-lg shadow-md overflow-hidden">
-            <header class="border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-                <div>
-                    <h3 class="text-lg font-semibold text-gray-800">CSV export</h3>
-                    <p class="text-xs text-gray-500">Normalized output ready for spreadsheets or ingestion.</p>
-                </div>
-                <button @onclick="CopyCsvAsync"
-                        id="tabular-csv-copy"
-                        class="text-gray-500 hover:text-gray-700"
-                        title="Copy to clipboard">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                </button>
-            </header>
-            <pre class="p-6 bg-gray-50 font-mono text-sm leading-6 min-h-[12rem] overflow-auto">@CsvOutput</pre>
-        </article>
+        @if (!string.IsNullOrWhiteSpace(ParseError))
+        {
+            <p role="alert" class="px-3 pb-3 text-sm text-red-700">@ParseError</p>
+        }
     </section>
 </div>
 
@@ -195,28 +124,34 @@
     private string TableName { get; set; } = "#TempData";
     private string? ParseError { get; set; }
 
-    private ParsedData CurrentData => ParseInput();
-    private IReadOnlyList<string> Headers => CurrentData.Headers;
-    private IReadOnlyList<string[]> DataRows => CurrentData.Rows;
+    private enum OutputFormat { Markdown, Sql, Json, Csv }
 
-    private string MarkdownTable => BuildMarkdown();
-    private string SqlInsertScript => BuildSqlInsert();
-    private string JsonArray => BuildJson();
-    private string CsvOutput => BuildCsv();
+    private static readonly (OutputFormat Format, string Label)[] OutputFormats =
+    [
+        (OutputFormat.Markdown, "Markdown"),
+        (OutputFormat.Sql, "SQL"),
+        (OutputFormat.Json, "JSON"),
+        (OutputFormat.Csv, "CSV")
+    ];
 
-    private Task CopyMarkdownAsync() => Copy(MarkdownTable, "tabular-md-copy");
-    private Task CopySqlAsync() => Copy(SqlInsertScript, "tabular-sql-copy");
-    private Task CopyJsonAsync() => Copy(JsonArray, "tabular-json-copy");
-    private Task CopyCsvAsync() => Copy(CsvOutput, "tabular-csv-copy");
+    private OutputFormat SelectedOutput { get; set; }
 
-    private async Task Copy(string content, string elementId)
+    private string GetOutput(ParsedData data) => SelectedOutput switch
     {
-        if (string.IsNullOrWhiteSpace(content))
-        {
-            return;
-        }
+        OutputFormat.Markdown => BuildMarkdown(data),
+        OutputFormat.Sql => BuildSqlInsert(data),
+        OutputFormat.Json => BuildJson(data),
+        OutputFormat.Csv => BuildCsv(data),
+        _ => string.Empty
+    };
 
-        await JSRuntime.InvokeVoidAsync("copyToClipboard", content, elementId);
+    private async Task CopyOutputAsync()
+    {
+        var output = GetOutput(ParseInput());
+        if (!string.IsNullOrWhiteSpace(output))
+        {
+            await JSRuntime.InvokeVoidAsync("copyToClipboard", output);
+        }
     }
 
     private void OnInputModeChanged()
@@ -552,9 +487,9 @@
     private IReadOnlyList<string> GenerateHeaders(int count) =>
         Enumerable.Range(1, count).Select(i => $"Column{i}").ToList();
 
-    private string BuildMarkdown()
+    private string BuildMarkdown(ParsedData data)
     {
-        var headers = Headers;
+        var headers = data.Headers;
         if (headers.Count == 0)
         {
             return string.Empty;
@@ -564,7 +499,7 @@
         sb.AppendLine("| " + string.Join(" | ", headers) + " |");
         sb.AppendLine("| " + string.Join(" | ", headers.Select(_ => "---")) + " |");
 
-        foreach (var row in DataRows)
+        foreach (var row in data.Rows)
         {
             var padded = PadRow(row, headers.Count);
             sb.AppendLine("| " + string.Join(" | ", padded) + " |");
@@ -573,15 +508,15 @@
         return sb.ToString().TrimEnd();
     }
 
-    private string BuildSqlInsert()
+    private string BuildSqlInsert(ParsedData data)
     {
-        var headers = Headers;
+        var headers = data.Headers;
         if (headers.Count == 0)
         {
             return string.Empty;
         }
 
-        if (!DataRows.Any())
+        if (!data.Rows.Any())
         {
             return "-- No rows to insert.";
         }
@@ -594,7 +529,7 @@
         sb.AppendLine("VALUES");
 
         var valueLines = new List<string>();
-        foreach (var row in DataRows)
+        foreach (var row in data.Rows)
         {
             var padded = PadRow(row, headers.Count);
             var literals = padded.Select(FormatSqlLiteral).ToArray();
@@ -606,16 +541,16 @@
         return sb.ToString();
     }
 
-    private string BuildJson()
+    private string BuildJson(ParsedData data)
     {
-        var headers = Headers;
+        var headers = data.Headers;
         if (headers.Count == 0)
         {
             return string.Empty;
         }
 
-        var objects = new List<Dictionary<string, object?>>(DataRows.Count);
-        foreach (var row in DataRows)
+        var objects = new List<Dictionary<string, object?>>(data.Rows.Count);
+        foreach (var row in data.Rows)
         {
             var padded = PadRow(row, headers.Count).ToList();
             var payload = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
@@ -630,9 +565,9 @@
         return JsonSerializer.Serialize(objects, new JsonSerializerOptions { WriteIndented = true });
     }
 
-    private string BuildCsv()
+    private string BuildCsv(ParsedData data)
     {
-        var headers = Headers;
+        var headers = data.Headers;
         if (headers.Count == 0)
         {
             return string.Empty;
@@ -641,7 +576,7 @@
         var sb = new StringBuilder();
         sb.AppendLine(string.Join(",", headers.Select(EscapeCsvCell)));
 
-        foreach (var row in DataRows)
+        foreach (var row in data.Rows)
         {
             var padded = PadRow(row, headers.Count);
             sb.AppendLine(string.Join(",", padded.Select(EscapeCsvCell)));

@@ -9,16 +9,12 @@
 
 <PageTitle>JWT Decoder | Developer Tools</PageTitle>
 
-<div class="max-w-screen-xl mx-auto space-y-8">
+<div class="tool-workspace">
     <div>
         <h1 class="text-3xl font-bold text-gray-800">JWT Decoder</h1>
-        <p class="text-gray-600 mt-2">
-            Inspect JSON Web Tokens safely in your browser. Decode the header and payload, review key claims, and copy
-            formatted JSON without sending your token across the network.
-        </p>
     </div>
 
-    <div class="bg-white rounded-lg shadow-md p-6 space-y-4">
+    <div class="tool-panel p-3 space-y-4">
         <label class="block text-sm font-medium text-gray-700" for="jwt-input">Paste a JWT</label>
         <textarea id="jwt-input"
                   @bind="jwtInput"
@@ -36,6 +32,8 @@
             </button>
         </div>
 
+        <details class="tool-options">
+            <summary>Signature verification (optional)</summary>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="md:col-span-2">
                 <label class="block text-sm font-medium text-gray-700 mb-1" for="jwt-secret">Verification secret (optional)</label>
@@ -61,6 +59,7 @@
                 Provide the shared secret to validate HMAC signatures. Other algorithms require public keys and are not supported in-browser.
             </div>
         </div>
+        </details>
 
         <p class="text-xs text-gray-500">
             Tokens are decoded entirely in your browser. Secrets never leave this page.
@@ -100,8 +99,8 @@
     }
     else if (headerClaims is not null && payloadClaims is not null)
     {
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="bg-white rounded-lg shadow-md p-6 space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div class="tool-panel p-3 space-y-4">
                 <div class="flex items-center justify-between">
                     <h2 class="text-xl font-semibold text-gray-800">Header</h2>
                     <button id="copy-header" class="text-gray-500 hover:text-gray-700" @onclick="CopyHeaderAsync" title="Copy header JSON">
@@ -126,7 +125,7 @@
                 </table>
             </div>
 
-            <div class="bg-white rounded-lg shadow-md p-6 space-y-4">
+            <div class="tool-panel p-3 space-y-4">
                 <div class="flex items-center justify-between">
                     <h2 class="text-xl font-semibold text-gray-800">Payload</h2>
                     <button id="copy-payload" class="text-gray-500 hover:text-gray-700" @onclick="CopyPayloadAsync" title="Copy payload JSON">
@@ -192,7 +191,7 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-lg shadow-md p-6 space-y-3">
+        <div class="tool-panel p-3 space-y-3">
             <h2 class="text-xl font-semibold text-gray-800">Signature</h2>
             <p class="text-sm text-gray-600">
                 The signature verifies the token was issued by a trusted party. You can copy it for debugging or to

@@ -2,13 +2,15 @@
 
 <PageTitle>Developer Tools</PageTitle>
 
+@{
+    var tools = FilteredTools.ToArray();
+}
+
 <div class="tool-directory">
     <section class="directory-intro" aria-labelledby="directory-heading">
         <h1 id="directory-heading">Developer Tools</h1>
-        <p>Format, convert, and compare data in your browser.</p>
-
         <div class="directory-search">
-            <label for="tool-search">Find a tool</label>
+            <label for="tool-search" class="sr-only">Find a tool</label>
             <input id="tool-search"
                    type="search"
                    placeholder="Search JSON, timestamps, CSV…"
@@ -20,7 +22,7 @@
 
     <section class="directory-results" aria-labelledby="tools-heading">
         <div class="directory-controls">
-            <h2 id="tools-heading">Tools</h2>
+            <h2 id="tools-heading" class="sr-only">Tools</h2>
             <div class="category-filters" role="group" aria-label="Filter by category">
                 <button type="button" aria-pressed="@(Category is null ? "true" : "false")"
                         @onclick="() => Category = null">All tools</button>
@@ -30,12 +32,8 @@
                             @onclick="() => Category = category">@category</button>
                 }
             </div>
+            <p class="directory-count" role="status">@tools.Length @(tools.Length == 1 ? "tool" : "tools")</p>
         </div>
-
-        @{
-            var tools = FilteredTools.ToArray();
-        }
-        <p class="directory-count" role="status">@tools.Length @(tools.Length == 1 ? "tool" : "tools")</p>
 
         @if (tools.Length == 0)
         {

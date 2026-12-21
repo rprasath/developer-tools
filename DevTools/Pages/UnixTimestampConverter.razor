@@ -4,16 +4,15 @@
 
 <PageTitle>Unix Timestamp Converter | Developer Tools</PageTitle>
 
-<div class="max-w-screen-xl mx-auto space-y-3">
+<div class="tool-workspace">
     <div>
         <h1 class="text-2xl font-bold text-gray-800">Unix Timestamp Converter</h1>
-        <p class="text-sm text-gray-600 mt-1">Compact converter for timestamp/date round-trip.</p>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <section class="bg-white rounded-lg shadow-md p-3 space-y-3">
+        <section class="tool-panel p-3 space-y-3">
             <div class="flex items-center justify-between">
-                <h2 class="text-sm font-semibold text-gray-800 uppercase tracking-wide">Timestamp -> Date</h2>
+                <h2 class="text-sm font-semibold text-gray-800 uppercase tracking-wide">Timestamp to date</h2>
                 <button class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200" @onclick="UseCurrentTimestamp">Now</button>
             </div>
 
@@ -70,9 +69,9 @@
             }
         </section>
 
-        <section class="bg-white rounded-lg shadow-md p-3 space-y-3">
+        <section class="tool-panel p-3 space-y-3">
             <div class="flex items-center justify-between">
-                <h2 class="text-sm font-semibold text-gray-800 uppercase tracking-wide">Date -> Timestamp</h2>
+                <h2 class="text-sm font-semibold text-gray-800 uppercase tracking-wide">Date to timestamp</h2>
                 <button class="px-2 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200" @onclick="UseNowForDate">Now</button>
             </div>
 

@@ -15,11 +15,3 @@
     --color-primary-800: #075985;
     --color-primary-900: #0c4a6e;
 }
-
-@utility max-w-screen-xl {
-    max-width: 80rem;
-}
-
-@utility max-w-screen-2xl {
-    max-width: 96rem;
-}

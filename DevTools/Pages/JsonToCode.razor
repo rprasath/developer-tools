@@ -11,104 +11,53 @@
 
 <PageTitle>JSON to Code | Developer Tools</PageTitle>
 
-<div class="max-w-screen-xl mx-auto space-y-8">
-    <div>
-        <h1 class="text-3xl font-bold text-gray-800">JSON to Code</h1>
-        <p class="text-gray-600 mt-2">
-            Turn JSON payloads into strongly-typed models for .NET and TypeScript. Paste a sample response, choose the
-            root class name, and copy the generated code—ideal for API contracts and integration tests.
-        </p>
-    </div>
+<div class="tool-workspace">
+    <h1 class="font-bold">JSON to Code</h1>
 
-    <section class="bg-white rounded-lg shadow-md overflow-hidden">
-        <header class="border-b border-gray-200 px-6 py-4">
-            <h2 class="text-lg font-semibold text-gray-800">Input JSON</h2>
-        </header>
-        <div class="p-6 space-y-4">
-            <textarea @bind="JsonInput"
-                      class="w-full h-56 border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-mono text-sm"
-                      placeholder="Paste JSON or drop it here."></textarea>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-700">
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wide mb-1" for="root-class-name">
-                        Root class / interface name
-                    </label>
-                    <input id="root-class-name"
-                           type="text"
-                           @bind="RootClassName"
-                           class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-mono"
-                           placeholder="Root" />
-                </div>
-                <div class="flex items-center gap-2 mt-6 md:mt-0">
-                    <button @onclick="UseSample"
-                            class="px-3 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors">
-                        Sample JSON
-                    </button>
-                    <button @onclick="ClearInput"
-                            class="px-3 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors">
-                        Clear
-                    </button>
-                </div>
-                <div class="flex items-center md:justify-end">
-                    <button @onclick="GenerateCode"
-                            class="mt-6 md:mt-0 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
-                        Generate code
-                    </button>
-                </div>
-            </div>
-
-            @if (!string.IsNullOrWhiteSpace(GenerationError))
-            {
-                <div class="rounded-md bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2">
-                    @GenerationError
-                </div>
-            }
+    <section class="tool-panel">
+        <div class="workspace-toolbar">
+            <label for="root-class-name" class="text-sm font-semibold">Root type</label>
+            <input id="root-class-name" type="text" @bind="RootClassName"
+                   class="control w-36 font-mono" placeholder="Root" />
+            <button @onclick="GenerateCode" class="control control-primary">Generate code</button>
+            <button @onclick="UseSample" class="control">Sample</button>
+            <button @onclick="ClearInput" class="control">Clear</button>
         </div>
+        <div class="split-editor">
+            <div>
+                <div class="editor-label">
+                    <label for="code-json-input">Input JSON</label>
+                </div>
+                <textarea id="code-json-input" @bind="JsonInput" class="editor-input" spellcheck="false"
+                          placeholder="Paste JSON"></textarea>
+            </div>
+            <div>
+                <div class="editor-label">
+                    <div class="control-group" role="group" aria-label="Output language">
+                        <button class="control" aria-pressed="@(!_showTypeScript ? "true" : "false")" @onclick="() => _showTypeScript = false">C#</button>
+                        <button class="control" aria-pressed="@(_showTypeScript ? "true" : "false")" @onclick="() => _showTypeScript = true">TypeScript</button>
+                    </div>
+                    <button class="control" @onclick="CopyCurrentOutputAsync" disabled="@string.IsNullOrEmpty(CurrentOutput)">Copy</button>
+                </div>
+                <textarea aria-label="Generated code" class="editor-output" spellcheck="false"
+                          placeholder="Generated code will appear here" readonly>@CurrentOutput</textarea>
+            </div>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(GenerationError))
+        {
+            <p role="alert" class="px-3 pb-3 text-sm text-red-700">@GenerationError</p>
+        }
     </section>
-
-    @if (!string.IsNullOrWhiteSpace(CSharpOutput) || !string.IsNullOrWhiteSpace(TypeScriptOutput))
-    {
-        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            @if (!string.IsNullOrWhiteSpace(CSharpOutput))
-            {
-                <article class="bg-white rounded-lg shadow-md overflow-hidden">
-                    <header class="border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-                        <div>
-                            <h2 class="text-lg font-semibold text-gray-800">C# models</h2>
-                            <p class="text-xs text-gray-500">Uses <code>System.Text.Json</code> annotations for stability.</p>
-                        </div>
-                        <button @onclick="CopyCSharpAsync"
-                                id="json-to-code-csharp"
-                                class="text-blue-600 hover:text-blue-700 text-sm font-medium">
-                            Copy
-                        </button>
-                    </header>
-                    <pre class="p-6 bg-gray-50 font-mono text-sm leading-6 min-h-[16rem] overflow-auto">@CSharpHeaderComment@CSharpOutput</pre>
-                </article>
-            }
-            @if (!string.IsNullOrWhiteSpace(TypeScriptOutput))
-            {
-                <article class="bg-white rounded-lg shadow-md overflow-hidden">
-                    <header class="border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-                        <div>
-                            <h2 class="text-lg font-semibold text-gray-800">TypeScript interfaces</h2>
-                            <p class="text-xs text-gray-500">Exports a root type plus any nested interfaces.</p>
-                        </div>
-                        <button @onclick="CopyTypeScriptAsync"
-                                id="json-to-code-ts"
-                                class="text-blue-600 hover:text-blue-700 text-sm font-medium">
-                            Copy
-                        </button>
-                    </header>
-                    <pre class="p-6 bg-gray-50 font-mono text-sm leading-6 min-h-[16rem] overflow-auto">@TypeScriptHeaderComment@TypeScriptOutput</pre>
-                </article>
-            }
-        </section>
-    }
 </div>
 
 @code {
+    private bool _showTypeScript;
+    private string CurrentOutput => _showTypeScript
+        ? TypeScriptHeaderComment + TypeScriptOutput
+        : CSharpHeaderComment + CSharpOutput;
+    private Task CopyCurrentOutputAsync() => _showTypeScript ? CopyTypeScriptAsync() : CopyCSharpAsync();
+
+
     private string JsonInput { get; set; } = SamplePayload;
     private string RootClassName { get; set; } = "Root";
     private string? GenerationError { get; set; }

@@ -32,7 +32,6 @@ public partial class StringFormatter : ComponentBase
         public double? ReadingTimeMinutes { get; }
     }
 
-    private const string PillButton = "px-3 py-1 text-xs font-medium text-white rounded-md hover:brightness-95 transition-colors";
     private string? Input { get; set; }
     private string? Output { get; set; }
     private string? OperationMessage { get; set; }

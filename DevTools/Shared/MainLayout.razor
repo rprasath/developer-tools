@@ -1,7 +1,7 @@
 @inherits LayoutComponentBase
 
 <div class="app-shell">
-    <a class="skip-link" href="#main-content">Skip to content</a>
+    <a class="skip-link" href="#main-content" @onclick="FocusMainContent" @onclick:preventDefault>Skip to content</a>
     <header class="app-header">
         <div class="app-header-inner">
             <NavLink href="" class="app-brand" Match="NavLinkMatch.All">
@@ -31,17 +31,19 @@
         </div>
     </header>
 
-    <main id="main-content" class="workspace-content" tabindex="-1">
+    <main @ref="_mainContent" id="main-content" class="workspace-content" tabindex="-1">
         @Body
     </main>
 
     <div id="clipboard-status" class="clipboard-status" role="status"></div>
-    <footer class="app-footer">Tools run in your browser.</footer>
 </div>
 
 @code {
     private bool _menuOpen;
     private ElementReference _menuButton;
+    private ElementReference _mainContent;
+
+    private async Task FocusMainContent() => await _mainContent.FocusAsync();
 
     private void CloseMenu() => _menuOpen = false;
 

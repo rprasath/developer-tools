@@ -3,60 +3,23 @@
 
 <PageTitle>Line Break Toolkit | Developer Tools</PageTitle>
 
-<div class="max-w-screen-xl mx-auto space-y-3">
+<div class="tool-workspace">
     <div>
         <h1 class="text-2xl font-bold text-gray-800">Line Break Toolkit</h1>
-        <p class="text-gray-600 mt-1 text-sm">
-            Paste values and generate clean output quickly. The tool can auto-detect pasted numeric vs text values and choose the right CSV format.
-        </p>
     </div>
 
-    <div class="bg-white rounded-lg shadow-md overflow-hidden">
-        <div class="p-2 border-b border-gray-200 bg-gray-50">
-            <div class="grid grid-cols-1 xl:grid-cols-[1fr_1fr_auto] gap-2 items-start">
-                <div class="border border-orange-200 bg-orange-50 rounded-md p-2">
-                    <p class="text-[10px] font-semibold uppercase tracking-wide text-orange-800 mb-1">Format</p>
-                    <div class="flex flex-wrap gap-1.5">
-                        <button @onclick="BuildDistinctSortedCsv"
-                                class="px-2.5 py-1 text-xs font-semibold bg-orange-600 text-white rounded hover:bg-orange-700 transition-colors">
-                            Distinct + Sorted CSV
-                        </button>
-                        <button @onclick="BuildDistinctSortedQuotedCsv"
-                                class="px-2.5 py-1 text-xs font-semibold bg-amber-600 text-white rounded hover:bg-amber-700 transition-colors">
-                            Distinct + Sorted + Quoted CSV
-                        </button>
-                    </div>
-                </div>
-
-                <div class="border border-emerald-200 bg-emerald-50 rounded-md p-2">
-                    <p class="text-[10px] font-semibold uppercase tracking-wide text-emerald-800 mb-1">SQL</p>
-                    <div class="flex flex-wrap gap-1.5">
-                        <button @onclick="CreateSQLTemp"
-                                class="px-2.5 py-1 text-xs font-semibold bg-blue-700 text-white rounded hover:bg-blue-800 transition-colors">
-                            Single-column temp table
-                        </button>
-                        <button @onclick="CreateMultiColumnSQLTemp"
-                                class="px-2.5 py-1 text-xs font-semibold bg-slate-600 text-white rounded hover:bg-slate-700 transition-colors">
-                            Multi-column temp table
-                        </button>
-                        <button @onclick="BuildInsertStatements"
-                                class="px-2.5 py-1 text-xs font-semibold bg-emerald-600 text-white rounded hover:bg-emerald-700 transition-colors">
-                            INSERT...VALUES script
-                        </button>
-                    </div>
-                </div>
-
-            <div class="xl:pt-4">
-                <button @onclick="ClearAll"
-                        class="px-2.5 py-1 text-xs font-semibold bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition-colors">
-                    Clear
-                </button>
-            </div>
-        </div>
+    <div class="tool-panel overflow-hidden">
+        <div class="workspace-toolbar" role="group" aria-label="Output actions">
+            <button @onclick="BuildDistinctSortedCsv" class="control control-primary">CSV</button>
+            <button @onclick="BuildDistinctSortedQuotedCsv" class="control">Quoted CSV</button>
+            <button @onclick="CreateSQLTemp" class="control">SQL temp table</button>
+            <button @onclick="CreateMultiColumnSQLTemp" class="control">Multi-column temp table</button>
+            <button @onclick="BuildInsertStatements" class="control">SQL INSERT</button>
+            <button @onclick="ClearAll" class="control">Clear</button>
         </div>
 
-        <details class="m-2 bg-gray-50 border border-gray-200 rounded-md p-2">
-            <summary class="cursor-pointer text-xs font-semibold text-gray-700 uppercase tracking-wide">Join options</summary>
+        <details class="tool-options">
+            <summary>Join and list options</summary>
             <div class="pt-2 space-y-2">
                 <div class="flex flex-wrap gap-1.5">
                     <button @onclick="ApplyCustomJoin"
@@ -137,41 +100,28 @@
             </div>
         </details>
 
-        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 p-4">
-            <div class="space-y-4">
-                <div class="bg-gray-50 border border-gray-200 rounded-lg p-3">
-                    <label for="inputTxt" class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-1 block">Input</label>
-                    <textarea @bind="Input"
+        <div class="split-editor">
+            <div>
+                <div class="editor-label">
+                    <label for="inputTxt">Input</label>
+                </div>
+                <textarea @bind="Input"
                               @bind:event="oninput"
                               @bind:after="OnInputChanged"
                               @onpaste="MarkPasteIntent"
-                              class="w-full h-64 p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-mono text-sm"
+                          class="editor-input" spellcheck="false"
                               id="inputTxt"
                               placeholder="Paste each item on its own line..."></textarea>
-                    <p class="text-xs text-gray-500 mt-1">Paste auto-runs: numeric -> CSV, text -> quoted CSV.</p>
-                </div>
-
+                <p class="mt-1 text-xs text-gray-600">CSV actions remove duplicates and sort values. Paste to choose CSV automatically.</p>
             </div>
-
-            <div class="space-y-4">
-                <div class="bg-gray-50 border border-gray-200 rounded-lg p-3">
-                    <div class="relative">
-                        <label for="outputTxt" class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-1 block">Output</label>
-                        <textarea @bind="Output"
-                                  class="w-full h-64 p-3 border border-gray-300 rounded-md bg-white font-mono text-sm"
-                                  id="outputTxt"
-                                  readonly></textarea>
-                        <button @onclick="CopyOutputToClipboard"
-                                id="copy-output-btn"
-                                class="absolute right-3 top-10 text-gray-500 hover:text-gray-700 focus:outline-none"
-                                title="Copy to clipboard">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                            </svg>
-                        </button>
-                        <p class="text-xs text-gray-500 mt-1">@FooterString</p>
-                    </div>
+            <div>
+                <div class="editor-label">
+                    <label for="outputTxt">Output</label>
+                    <button @onclick="CopyOutputToClipboard" id="copy-output-btn" class="control"
+                            disabled="@string.IsNullOrEmpty(Output)">Copy</button>
                 </div>
+                <textarea @bind="Output" class="editor-output" id="outputTxt" spellcheck="false" readonly></textarea>
+                <p class="mt-1 text-xs text-gray-600" role="status">@FooterString</p>
             </div>
         </div>
     </div>

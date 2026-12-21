@@ -7,30 +7,31 @@
 
 <PageTitle>Diff Viewer | Developer Tools</PageTitle>
 
-<div class="max-w-screen-xl mx-auto space-y-2">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-1">
-        <div>
-            <h1 class="text-xl font-bold text-gray-800">Diff Viewer</h1>
-            <p class="text-xs text-gray-600">Compare two snippets quickly with Monaco diff.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
+<div class="tool-workspace">
+    <div class="workspace-heading">
+        <h1 class="font-bold">Diff Viewer</h1>
+        <div class="control-group">
             <button @onclick="LoadSampleDiff" disabled="@(!_ready)"
-                    class="px-2.5 py-1 text-xs bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition-colors">
+                    class="control">
                 Load example
             </button>
             <button @onclick="SwapSidesAsync" disabled="@(!_ready)"
-                    class="px-2.5 py-1 text-xs bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
+                    class="control">
                 Swap panes
             </button>
             <button @onclick="ClearEditorsAsync" disabled="@(!_ready)"
-                    class="px-2.5 py-1 text-xs bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors">
+                    class="control">
                 Clear both
+            </button>
+            <button @onclick="ToggleViewerFullscreenAsync" disabled="@(!_ready)" class="control">
+                Fullscreen
             </button>
         </div>
     </div>
 
-    <div class="bg-white rounded-lg shadow-md overflow-hidden">
-        <div class="border-b border-gray-200 px-3 py-2 bg-gray-50">
+    <div class="tool-panel overflow-hidden">
+        <details class="tool-options">
+            <summary>Editor settings</summary>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 text-sm">
                 <div class="flex items-center gap-2">
                     <label class="text-[11px] font-semibold text-gray-600 uppercase whitespace-nowrap" for="theme-select">Theme</label>
@@ -74,19 +75,20 @@
                         <input type="checkbox" @bind="ShowWhitespace" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
                         Whitespace
                     </label>
-                    <button @onclick="ToggleViewerFullscreenAsync" disabled="@(!_ready)"
-                            class="inline-flex items-center justify-center w-7 h-7 rounded-md border border-gray-300 text-gray-600 hover:bg-gray-100 hover:text-gray-800 transition-colors"
-                            title="Toggle fullscreen"
-                            aria-label="Toggle fullscreen">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 3H5a2 2 0 00-2 2v3m16-5h-3a2 2 0 00-2 2v3m5 8v3a2 2 0 01-2 2h-3m-8 0H5a2 2 0 01-2-2v-3" />
-                        </svg>
-                    </button>
+
                 </div>
             </div>
-        </div>
+        </details>
 
-        <div id="compare-viewer" class="relative h-[72dvh] min-h-80 border-t border-gray-200 bg-white">
+        @if (_ready && RenderSideBySide)
+        {
+            <div class="diff-pane-labels">
+                <span>Original</span>
+                <span>Modified</span>
+            </div>
+        }
+
+        <div id="compare-viewer" class="diff-editor-frame">
             @if (_monacoLoaded)
             {
                 <StandaloneDiffEditor @ref="_diffEditor"
@@ -252,7 +254,6 @@
         await ApplyThemeAsync();
         await ApplyOptionsAsync();
         _ready = true;
-        StateHasChanged();
     }
 
     private async Task<TextModel> EnsureModelAsync(string uri)
